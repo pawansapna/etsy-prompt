@@ -1,0 +1,2 @@
+# etsy-prompt
+prompt genretor

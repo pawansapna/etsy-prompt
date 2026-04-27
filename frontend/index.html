@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Factory PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-400 mb-2">🚀 AI Prompt Factory PRO</h1>
+            <p class="text-gray-400">Generate high-quality prompts & sellable digital products</p>
+        </header>
+
+        <!-- Main Input Section -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Idea Input -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">Your Idea / Niche</label>
+                    <input 
+                        type="text" 
+                        id="ideaInput" 
+                        placeholder="e.g., YouTube script prompts for tech reviews"
+                        class="w-full px-4 py-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                </div>
+
+                <!-- Category Selector -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">Category</label>
+                    <select id="categorySelect" class="w-full px-4 py-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="general">General</option>
+                        <option value="seo">SEO</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="ads">Ads</option>
+                        <option value="business">Business</option>
+                        <option value="content">Content Creation</option>
+                        <option value="social">Social Media</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Options Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                <!-- Quantity Selector -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">Number of Prompts</label>
+                    <div class="flex gap-2">
+                        <button onclick="setQuantity(10)" class="qty-btn px-3 py-2 bg-gray-700 rounded hover:bg-gray-600" data-qty="10">10</button>
+                        <button onclick="setQuantity(50)" class="qty-btn px-3 py-2 bg-gray-700 rounded hover:bg-gray-600" data-qty="50">50</button>
+                        <button onclick="setQuantity(100)" class="qty-btn px-3 py-2 bg-gray-700 rounded hover:bg-gray-600" data-qty="100">100</button>
+                        <input 
+                            type="number" 
+                            id="customQty" 
+                            placeholder="Custom"
+                            class="w-24 px-3 py-2 bg-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            onchange="setCustomQuantity(this.value)"
+                        >
+                    </div>
+                </div>
+
+                <!-- Mode Toggle -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">Mode</label>
+                    <div class="flex bg-gray-700 rounded-lg p-1">
+                        <button 
+                            id="promptModeBtn" 
+                            onclick="setMode('prompt')"
+                            class="flex-1 px-4 py-2 rounded-lg bg-blue-600 transition"
+                        >
+                            Prompt Only
+                        </button>
+                        <button 
+                            id="productModeBtn" 
+                            onclick="setMode('product')"
+                            class="flex-1 px-4 py-2 rounded-lg transition"
+                        >
+                            Product Mode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API Selection -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">AI Backend</label>
+                    <select id="apiSelect" class="w-full px-4 py-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="lmstudio">LM Studio (localhost:1234)</option>
+                        <option value="ollama">Ollama (localhost:11434)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="mt-6">
+                <button 
+                    onclick="generatePrompts()"
+                    id="generateBtn"
+                    class="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg font-bold text-lg hover:from-blue-700 hover:to-purple-700 transition flex items-center justify-center gap-3"
+                >
+                    <span>⚡ Generate Prompts</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingSection" class="hidden text-center py-12">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-gray-400">Generating high-quality prompts...</p>
+            <p class="text-sm text-gray-500 mt-2">This may take a few moments depending on quantity</p>
+        </div>
+
+        <!-- Output Section -->
+        <div id="outputSection" class="hidden">
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-700 mb-6">
+                <button 
+                    onclick="switchTab('prompts')"
+                    id="tab-prompts"
+                    class="px-6 py-3 tab-active font-medium transition"
+                >
+                    📝 Prompts (<span id="promptCount">0</span>)
+                </button>
+                <button 
+                    onclick="switchTab('product')"
+                    id="tab-product"
+                    class="px-6 py-3 font-medium text-gray-400 hover:text-white transition"
+                >
+                    📦 Product Details
+                </button>
+                <button 
+                    onclick="switchTab('export')"
+                    id="tab-export"
+                    class="px-6 py-3 font-medium text-gray-400 hover:text-white transition"
+                >
+                    💾 Export
+                </button>
+                <button 
+                    onclick="switchTab('research')"
+                    id="tab-research"
+                    class="px-6 py-3 font-medium text-gray-400 hover:text-white transition"
+                >
+                    🔍 Market Research
+                </button>
+            </div>
+
+            <!-- Prompts Tab -->
+            <div id="content-prompts" class="tab-content">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="copyAllPrompts()" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition">
+                        📋 Copy All Prompts
+                    </button>
+                    <button onclick="savePromptsJSON()" class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                        💾 Save as JSON
+                    </button>
+                </div>
+                <div id="promptsList" class="space-y-4">
+                    <!-- Prompts will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Product Tab -->
+            <div id="content-product" class="tab-content hidden">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h2 class="text-2xl font-bold text-blue-400 mb-4" id="productName">Product Name</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-semibold text-gray-300 mb-2">Description</h3>
+                            <p id="productDescription" class="text-gray-400"></p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-300 mb-2">Features</h3>
+                            <ul id="productFeatures" class="list-disc list-inside text-gray-400"></ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-300 mb-2">Target Audience</h3>
+                            <p id="productAudience" class="text-gray-400"></p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-300 mb-2">Suggested Pricing</h3>
+                            <p id="productPricing" class="text-green-400 font-bold text-lg"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Tab -->
+            <div id="content-export" class="tab-content hidden">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">Export Options</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="exportExcel()" class="p-6 bg-green-600 rounded-lg hover:bg-green-700 transition text-center">
+                            <div class="text-3xl mb-2">📊</div>
+                            <div class="font-bold">Export to Excel</div>
+                            <div class="text-sm text-gray-300">Download as .xlsx file</div>
+                        </button>
+                        <button onclick="exportGumroadPack()" class="p-6 bg-purple-600 rounded-lg hover:bg-purple-700 transition text-center">
+                            <div class="text-3xl mb-2">🛒</div>
+                            <div class="font-bold">Gumroad Pack</div>
+                            <div class="text-sm text-gray-300">TXT/PDF ready for Gumroad</div>
+                        </button>
+                        <button onclick="exportMarkdown()" class="p-6 bg-blue-600 rounded-lg hover:bg-blue-700 transition text-center">
+                            <div class="text-3xl mb-2">📄</div>
+                            <div class="font-bold">Export Markdown</div>
+                            <div class="text-sm text-gray-300">Clean MD format</div>
+                        </button>
+                        <button onclick="exportPDF()" class="p-6 bg-red-600 rounded-lg hover:bg-red-700 transition text-center">
+                            <div class="text-3xl mb-2">📕</div>
+                            <div class="font-bold">Export PDF</div>
+                            <div class="text-sm text-gray-300">Print-ready PDF</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Research Tab -->
+            <div id="content-research" class="tab-content hidden">
+                <div class="bg-gray-800 rounded-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">Market Research</h3>
+                    <div id="researchContent" class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-300">Demand Level</h4>
+                            <p id="researchDemand" class="text-yellow-400 font-bold"></p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-300">Target Audience</h4>
+                            <p id="researchAudience" class="text-gray-400"></p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-300">Use Cases</h4>
+                            <ul id="researchUseCases" class="list-disc list-inside text-gray-400"></ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-300">Competitor Insights</h4>
+                            <p id="researchCompetitors" class="text-gray-400"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
